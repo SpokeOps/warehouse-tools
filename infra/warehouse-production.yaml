@@ -1,0 +1,276 @@
+# yaml-language-server: $schema=https://api.spokeops.cloud/api/v1/stack-file/schema
+apiVersion: spokeops.cloud/v1
+kind: Stack
+metadata:
+  baseName: warehouse
+spec:
+  spoke: operations
+  customSet:
+    name: warehouse prod
+    members:
+    - role: secrets
+      blueprintId: bp-key-vault
+      variant: standard
+      config:
+        environment: prod
+        private_dns_mode: use_spoke_zones
+        private_endpoint_dns_external: false
+        resource_names:
+          key-vault: kvwarehousesef7455d7b76f
+        secrets:
+          carrier-api-key: carrier-api-key
+          label-service-token: label-service-token
+        soft_delete_retention_days: '90'
+        subscriptionId: 07f30ae9-af17-49bf-ac0d-33c8700db433
+        targetSpokeName: operations
+        tenantId: 84abb6df-a8e0-4dc8-8dcf-c361af207e17
+    - role: registry
+      blueprintId: bp-container-registry
+      variant: standard
+      config:
+        build_agent_pool: 'true'
+        ci_principals:
+        - role: Container Registry Tasks Contributor
+          object_id: 8d6cec14-1800-46f8-bfb6-18adedae6b1d
+        environment: prod
+        private_dns_mode: use_spoke_zones
+        private_endpoint_dns_external: false
+        resource_names:
+          container-registry: acrwarehouseregistryf7455
+        subscriptionId: 07f30ae9-af17-49bf-ac0d-33c8700db433
+        targetSpokeName: operations
+        tenantId: 84abb6df-a8e0-4dc8-8dcf-c361af207e17
+    - role: database
+      blueprintId: bp-private-postgres
+      variant: standard
+      config:
+        admin_users:
+        - name: will.tran@halbrecksupply.com
+          object_id: 9dd14989-6e02-4aa9-890c-a1942f9dde9f
+        alerts_enabled: 'false'
+        environment: prod
+        private_dns_mode: use_spoke_zones
+        private_endpoint_dns_external: false
+        resource_names:
+          postgres-server: psql-warehouse-database-f7455
+        sku_name: GP_Standard_D2s_v3
+        storage_mb: '131072'
+        subscriptionId: 07f30ae9-af17-49bf-ac0d-33c8700db433
+        targetSpokeName: operations
+        tenantId: 84abb6df-a8e0-4dc8-8dcf-c361af207e17
+    - role: api
+      blueprintId: bp-container-app
+      variant: standard
+      config:
+        app_env_secret_refs:
+          ERP_EXPORT_URL: erp-export-url
+        compute_image: acrwarehouseregistryf7455.azurecr.io/warehouse-api@sha256:9a8a5118bd6b785b3497b10ec22d28c018bdd4c19f37bb1efa42ce4d9a2b37c2
+        cosmos_seat_grant_enabled: 'false'
+        environment: prod
+        image_owner: pipeline
+        private_dns_mode: use_spoke_zones
+        private_dns_zone_ids_override:
+          privatelink.azurecr.io: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azurecr.io
+          privatelink.azconfig.io: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azconfig.io
+          privatelink.adf.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.adf.azure.com
+          privatelink.azure-api.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azure-api.net
+          privatelink.api.azureml.ms: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.api.azureml.ms
+          privatelink.redis.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.redis.azure.net
+          privatelink.openai.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.openai.azure.com
+          privatelink.azurewebsites.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azurewebsites.net
+          privatelink.monitor.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.monitor.azure.com
+          privatelink.wvd.microsoft.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.wvd.microsoft.com
+          privatelink.search.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.search.windows.net
+          privatelink.azuredatabricks.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azuredatabricks.net
+          privatelink.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azurestaticapps.net
+          privatelink.centralus.azmk8s.io: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.centralus.azmk8s.io
+          privatelink.documents.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.documents.azure.com
+          privatelink.eventgrid.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.eventgrid.azure.net
+          privatelink.notebooks.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.notebooks.azure.net
+          privatelink.service.signalr.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.service.signalr.net
+          privatelink.vaultcore.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net
+          privatelink.webpubsub.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.webpubsub.azure.com
+          privatelink.database.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.database.windows.net
+          privatelink.dev.azuresynapse.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.dev.azuresynapse.net
+          privatelink.dfs.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.dfs.core.windows.net
+          privatelink.sql.azuresynapse.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.sql.azuresynapse.net
+          privatelink.1.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.1.azurestaticapps.net
+          privatelink.2.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.2.azurestaticapps.net
+          privatelink.3.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.3.azurestaticapps.net
+          privatelink.4.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.4.azurestaticapps.net
+          privatelink.5.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.5.azurestaticapps.net
+          privatelink.6.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.6.azurestaticapps.net
+          privatelink.7.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.7.azurestaticapps.net
+          privatelink.8.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.8.azurestaticapps.net
+          privatelink.blob.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net
+          privatelink.datafactory.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.datafactory.azure.net
+          privatelink.file.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.file.core.windows.net
+          privatelink.mongo.cosmos.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.mongo.cosmos.azure.com
+          privatelink.queue.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.queue.core.windows.net
+          privatelink.servicebus.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.servicebus.windows.net
+          privatelink.table.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.table.core.windows.net
+          privatelink.redis.cache.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.redis.cache.windows.net
+          privatelink-global.wvd.microsoft.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink-global.wvd.microsoft.com
+          privatelink.mysql.database.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.mysql.database.azure.com
+          privatelink.centralus.kusto.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.centralus.kusto.windows.net
+          privatelink.cognitiveservices.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.cognitiveservices.azure.com
+          privatelink.postgres.database.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com
+        private_dns_zone_resource_group_name: rg-hub-centralus
+        private_endpoint_dns_external: false
+        servicebus_scope: entities
+        subscriptionId: 07f30ae9-af17-49bf-ac0d-33c8700db433
+        targetSpokeName: operations
+        tenantId: 84abb6df-a8e0-4dc8-8dcf-c361af207e17
+    - role: frontend
+      blueprintId: bp-container-app
+      variant: standard
+      config:
+        compute_image: acrwarehouseregistryf7455.azurecr.io/warehouse-frontend@sha256:6f58e94247c1a562bcaae1eca812609e897814d4e93749d2cafb10a79a806ee6
+        cosmos_seat_grant_enabled: 'false'
+        environment: prod
+        image_owner: pipeline
+        private_dns_mode: use_spoke_zones
+        private_dns_zone_ids_override:
+          privatelink.azurecr.io: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azurecr.io
+          privatelink.azconfig.io: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azconfig.io
+          privatelink.adf.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.adf.azure.com
+          privatelink.azure-api.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azure-api.net
+          privatelink.api.azureml.ms: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.api.azureml.ms
+          privatelink.redis.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.redis.azure.net
+          privatelink.openai.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.openai.azure.com
+          privatelink.azurewebsites.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azurewebsites.net
+          privatelink.monitor.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.monitor.azure.com
+          privatelink.wvd.microsoft.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.wvd.microsoft.com
+          privatelink.search.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.search.windows.net
+          privatelink.azuredatabricks.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azuredatabricks.net
+          privatelink.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azurestaticapps.net
+          privatelink.centralus.azmk8s.io: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.centralus.azmk8s.io
+          privatelink.documents.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.documents.azure.com
+          privatelink.eventgrid.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.eventgrid.azure.net
+          privatelink.notebooks.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.notebooks.azure.net
+          privatelink.service.signalr.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.service.signalr.net
+          privatelink.vaultcore.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net
+          privatelink.webpubsub.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.webpubsub.azure.com
+          privatelink.database.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.database.windows.net
+          privatelink.dev.azuresynapse.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.dev.azuresynapse.net
+          privatelink.dfs.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.dfs.core.windows.net
+          privatelink.sql.azuresynapse.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.sql.azuresynapse.net
+          privatelink.1.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.1.azurestaticapps.net
+          privatelink.2.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.2.azurestaticapps.net
+          privatelink.3.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.3.azurestaticapps.net
+          privatelink.4.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.4.azurestaticapps.net
+          privatelink.5.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.5.azurestaticapps.net
+          privatelink.6.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.6.azurestaticapps.net
+          privatelink.7.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.7.azurestaticapps.net
+          privatelink.8.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.8.azurestaticapps.net
+          privatelink.blob.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net
+          privatelink.datafactory.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.datafactory.azure.net
+          privatelink.file.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.file.core.windows.net
+          privatelink.mongo.cosmos.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.mongo.cosmos.azure.com
+          privatelink.queue.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.queue.core.windows.net
+          privatelink.servicebus.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.servicebus.windows.net
+          privatelink.table.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.table.core.windows.net
+          privatelink.redis.cache.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.redis.cache.windows.net
+          privatelink-global.wvd.microsoft.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink-global.wvd.microsoft.com
+          privatelink.mysql.database.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.mysql.database.azure.com
+          privatelink.centralus.kusto.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.centralus.kusto.windows.net
+          privatelink.cognitiveservices.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.cognitiveservices.azure.com
+          privatelink.postgres.database.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com
+        private_dns_zone_resource_group_name: rg-hub-centralus
+        private_endpoint_dns_external: false
+        servicebus_scope: entities
+        targetSpokeName: operations
+    - role: conformance
+      blueprintId: bp-stack-verify
+      variant: standard
+      config:
+        environment: prod
+        planPreset: devtest
+        private_dns_mode: use_spoke_zones
+        private_dns_zone_ids_override:
+          privatelink.azurecr.io: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azurecr.io
+          privatelink.azconfig.io: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azconfig.io
+          privatelink.adf.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.adf.azure.com
+          privatelink.azure-api.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azure-api.net
+          privatelink.api.azureml.ms: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.api.azureml.ms
+          privatelink.redis.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.redis.azure.net
+          privatelink.openai.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.openai.azure.com
+          privatelink.azurewebsites.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azurewebsites.net
+          privatelink.monitor.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.monitor.azure.com
+          privatelink.wvd.microsoft.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.wvd.microsoft.com
+          privatelink.search.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.search.windows.net
+          privatelink.azuredatabricks.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azuredatabricks.net
+          privatelink.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.azurestaticapps.net
+          privatelink.centralus.azmk8s.io: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.centralus.azmk8s.io
+          privatelink.documents.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.documents.azure.com
+          privatelink.eventgrid.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.eventgrid.azure.net
+          privatelink.notebooks.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.notebooks.azure.net
+          privatelink.service.signalr.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.service.signalr.net
+          privatelink.vaultcore.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net
+          privatelink.webpubsub.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.webpubsub.azure.com
+          privatelink.database.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.database.windows.net
+          privatelink.dev.azuresynapse.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.dev.azuresynapse.net
+          privatelink.dfs.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.dfs.core.windows.net
+          privatelink.sql.azuresynapse.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.sql.azuresynapse.net
+          privatelink.1.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.1.azurestaticapps.net
+          privatelink.2.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.2.azurestaticapps.net
+          privatelink.3.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.3.azurestaticapps.net
+          privatelink.4.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.4.azurestaticapps.net
+          privatelink.5.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.5.azurestaticapps.net
+          privatelink.6.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.6.azurestaticapps.net
+          privatelink.7.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.7.azurestaticapps.net
+          privatelink.8.azurestaticapps.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.8.azurestaticapps.net
+          privatelink.blob.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net
+          privatelink.datafactory.azure.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.datafactory.azure.net
+          privatelink.file.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.file.core.windows.net
+          privatelink.mongo.cosmos.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.mongo.cosmos.azure.com
+          privatelink.queue.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.queue.core.windows.net
+          privatelink.servicebus.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.servicebus.windows.net
+          privatelink.table.core.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.table.core.windows.net
+          privatelink.redis.cache.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.redis.cache.windows.net
+          privatelink-global.wvd.microsoft.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink-global.wvd.microsoft.com
+          privatelink.mysql.database.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.mysql.database.azure.com
+          privatelink.centralus.kusto.windows.net: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.centralus.kusto.windows.net
+          privatelink.cognitiveservices.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.cognitiveservices.azure.com
+          privatelink.postgres.database.azure.com: /subscriptions/07f30ae9-af17-49bf-ac0d-33c8700db433/resourceGroups/rg-hub-centralus/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com
+        private_dns_zone_resource_group_name: rg-hub-centralus
+        private_endpoint_dns_external: false
+        spoke_resource_group_name: rg-operations
+        targetSpokeName: operations
+    - role: storage
+      blueprintId: bp-storage-account
+      variant: standard
+      config:
+        account_replication_type: ZRS
+        container_soft_delete_retention_days: '14'
+        enable_versioning: 'true'
+        environment: prod
+        private_dns_mode: use_spoke_zones
+        private_endpoint_dns_external: false
+        resource_names:
+          storage-account: stwarehousef74556748dd78
+          storage-account-dr: stwarehof74556748dd78dr
+        soft_delete_retention_days: '14'
+        spoke_resource_group_name: rg-operations
+        subscriptionId: 07f30ae9-af17-49bf-ac0d-33c8700db433
+        targetSpokeName: operations
+        tenantId: 84abb6df-a8e0-4dc8-8dcf-c361af207e17
+    connections:
+    - from: api
+      to: secrets
+      capability: secrets
+    - from: api
+      to: storage
+      capability: blob_storage
+    - from: api
+      to: database
+      capability: postgres_endpoint
+    - from: api
+      to: registry
+      capability: container_registry
+    - from: frontend
+      to: api
+      capability: app_endpoint
+    - from: frontend
+      to: registry
+      capability: container_registry
