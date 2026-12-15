@@ -53,7 +53,7 @@ spec:
         resource_names:
           postgres-server: psql-warehouse-database-f7455
         sku_name: GP_Standard_D2s_v3
-        storage_mb: '131072'
+        storage_mb: 262144
         subscriptionId: 07f30ae9-af17-49bf-ac0d-33c8700db433
         targetSpokeName: operations
         tenantId: 84abb6df-a8e0-4dc8-8dcf-c361af207e17
